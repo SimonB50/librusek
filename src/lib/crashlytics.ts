@@ -46,20 +46,47 @@ const run = async (action: string, call: (crashlytics: Awaited<ReturnType<typeof
   }
 };
 
-/** Masks SSO tokens in every URL of a text, and drops e-mail-like strings (logins). */
+/** Numeric ids and id lists (`123`, `0,1,2`), login-like ids (`1234567u`) and hex/UUID ids. */
+const isIdSegment = (segment: string) => /^\d[\d,]*[a-z]?$/i.test(segment) || /^[0-9a-f-]{16,}$/i.test(segment);
+
+/**
+ * URL without anything that identifies the user: SSO tokens masked ({@link maskUrl}), id path segments
+ * (account/user/message ids, see {@link isIdSegment}) and the `Auth/UserInfo/<login>` segment replaced by `:id`, query values dropped.
+ */
+const scrubUrl = (url: string) => {
+  const masked = maskUrl(url);
+  try {
+    const parsed = new URL(masked);
+    const path = parsed.pathname
+      .split("/")
+      .map((segment, index, all) => (isIdSegment(segment) || all[index - 1] === "UserInfo" ? ":id" : segment))
+      .join("/");
+    const query = [...parsed.searchParams.keys()].join("&");
+    return `${parsed.origin}${path.replaceAll("%E2%80%A6", "…")}${query ? `?${query}` : ""}`;
+  } catch {
+    return masked;
+  }
+};
+
+/** Scrubs every URL of a text ({@link scrubUrl}) and drops e-mail-like strings (logins). */
 const scrub = (text: string) => text
-  .replace(/https?:\/\/[^\s"'<>]+/g, url => maskUrl(url))
+  .replace(/https?:\/\/[^\s"'<>]+/g, scrubUrl)
   .replace(/[^\s@"'<>]+@[^\s@"'<>]+\.[a-z]{2,}/gi, "<email>")
   .slice(0, 1000);
 
-/** V8 (`at fn (url:1:2)`) and WebKit (`fn@url:1:2`) stack lines -> Crashlytics frames. */
+/**
+ * V8 (`at fn (url:1:2)`) and WebKit (`fn@url:1:2`) stack lines -> Crashlytics frames.
+ * The bundle is minified (everything on line 1), so the column is kept in the file name (`/assets/index-x.js:1234`)
+ * for source map lookups. Only bundle paths are kept - the origin is the app's own WebView host.
+ */
 const parseStack = (stack?: string): StackFrame[] | undefined => {
   if (!stack) return undefined;
   const frames: StackFrame[] = [];
   for (const line of stack.split("\n")) {
-    const match = /^\s*at (?:(.+?) \()?(.+?):(\d+):\d+\)?$/.exec(line) ?? /^(.*?)@(.+?):(\d+):\d+$/.exec(line.trim());
+    const match = /^\s*at (?:(.+?) \()?(.+?):(\d+):(\d+)\)?$/.exec(line) ?? /^(.*?)@(.+?):(\d+):(\d+)$/.exec(line.trim());
     if (!match) continue;
-    frames.push({functionName: match[1] || "<anonymous>", fileName: scrub(match[2]), lineNumber: Number(match[3])});
+    const file = match[2].replace(/^[a-z-]+:\/\/[^/]+/i, "").replace(/[?#].*$/, "");
+    frames.push({functionName: match[1] || "<anonymous>", fileName: `${file}:${match[4]}`, lineNumber: Number(match[3])});
   }
   return frames.length ? frames.slice(0, 50) : undefined;
 };
@@ -71,7 +98,18 @@ const key = (name: string, value: string | number | boolean): CustomKeyAndValue 
       ? {key: name, value, type: "boolean"}
       : {key: name, value: scrub(value), type: "string"};
 
-const send = (report: Report) => run("record an error", crashlytics => crashlytics.recordException(report));
+/** Reports go out one by one - on iOS the keys are set globally right before each one. */
+let sending = Promise.resolve();
+
+const send = (report: Report) => {
+  sending = sending.then(() => run("record an error", async crashlytics => {
+    // iOS ignores `keysAndValues` when a stacktrace is given - set them as (latest error) custom keys instead
+    if (Capacitor.getPlatform() === "ios" && report.stacktrace) {
+      for (const entry of report.keys) await crashlytics.setCustomKey(entry);
+    }
+    await crashlytics.recordException(report);
+  }));
+};
 
 const flush = () => {
   const pending = queue.splice(0);
@@ -113,8 +151,11 @@ const reportError = (error: unknown, source: string, context: Context = {}) => {
   }
   const raw = error instanceof Error ? `${error.name}: ${error.message}` : String(error);
   const message = scrub(raw);
-  if (seenMessages.has(`${source}|${message}`) || reports >= MAX_REPORTS) return;
-  seenMessages.add(`${source}|${message}`);
+  const details = errorContext(error);
+  // Same message from another endpoint (e.g. "Request failed with 500") is a different problem
+  const fingerprint = `${source}|${message}|${typeof details.url === "string" ? scrubUrl(details.url) : (context.resource ?? "")}`;
+  if (seenMessages.has(fingerprint) || reports >= MAX_REPORTS) return;
+  seenMessages.add(fingerprint);
   reports++;
 
   const keys = Object.entries({
@@ -123,7 +164,7 @@ const reportError = (error: unknown, source: string, context: Context = {}) => {
     appVersion: __APP_VERSION__,
     route: typeof location !== "undefined" ? location.pathname : undefined,
     online: typeof navigator !== "undefined" ? navigator.onLine : undefined,
-    ...errorContext(error),
+    ...details,
     ...context,
   }).flatMap(([name, value]) => (value === undefined ? [] : [key(name, value)]));
   const report: Report = {message, keys, stacktrace: parseStack(error instanceof Error ? error.stack : undefined)};
@@ -164,11 +205,11 @@ const installCrashReporting = () => {
     // Resource load failures (`<img>` etc.) and opaque cross-origin "Script error." carry no information
     if (!(event instanceof ErrorEvent) || (!event.error && event.message === "Script error.")) return;
     reportError(event.error ?? event.message, "window", {
-      file: event.filename ? event.filename : undefined,
+      file: event.filename ? event.filename.replace(/^[a-z-]+:\/\/[^/]+/i, "") : undefined,
       line: event.lineno || undefined,
     });
   });
   window.addEventListener("unhandledrejection", event => reportError(event.reason, "unhandledRejection"));
 };
 
-export {installCrashReporting, reportError, setCrashReportingEnabled, scrub};
+export {installCrashReporting, reportError, setCrashReportingEnabled, scrub, parseStack};
