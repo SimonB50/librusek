@@ -207,6 +207,11 @@
   resolved "https://registry.yarnpkg.com/@biomejs/cli-win32-x64/-/cli-win32-x64-2.6.8.tgz#f563b8c9238dda8e3f8e1d4f23a99b6684067468"
   integrity sha512-cD6HvGczZUiAYsY8s2TxxXj2AHFzEdMomvVJfEjzOjBM45nGqIDfBpbtvwGQzDCN8X2yKKk9u1jnDZisT2nxIg==
 
+"@capacitor-community/file-opener@^8.0.1":
+  version "8.0.1"
+  resolved "https://registry.yarnpkg.com/@capacitor-community/file-opener/-/file-opener-8.0.1.tgz#bd8c7be76f845d239642b88793c6bb972d4ddd11"
+  integrity sha512-kiPybhOlDUMmt5LLsulxLZC/j4gHcPuvKsdbCZTDsQTShGc2G5SNqalYSJUFUfNYl3gQSF7jnNPRlfD5JnSeaw==
+
 "@capacitor-firebase/analytics@^8.6.0":
   version "8.6.0"
   resolved "https://registry.yarnpkg.com/@capacitor-firebase/analytics/-/analytics-8.6.0.tgz#7eca6a7ff48b015f0f6397cf93e6478849297b54"

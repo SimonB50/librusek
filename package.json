@@ -16,6 +16,7 @@
     "ci:check": "biome ci . && node scripts/check-locales.mjs"
   },
   "dependencies": {
+    "@capacitor-community/file-opener": "^8.0.1",
     "@capacitor-firebase/analytics": "^8.6.0",
     "@capacitor-firebase/crashlytics": "~8.6.0",
     "@capacitor-mlkit/translation": "^8.2.2",

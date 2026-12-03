@@ -245,14 +245,14 @@ const ThemePreview = ({theme, active, onSelect}: { theme: string; active: boolea
 // Tailwind only generates classes it can see - keep the dynamic preview colors in the bundle
 // bg-primary bg-secondary bg-accent bg-neutral text-primary-content text-secondary-content text-accent-content text-neutral-content
 
-/** Personal data PDF from Synergia - plain GET, saved / shared through `saveFile`. */
+/** Personal data PDF from Synergia - plain GET, opened in the default PDF app through `saveFile`. */
 const PersonalDataButton = () => {
   const {t} = useTranslation("settings");
   const [state, setState] = useState<"idle" | "loading" | "error" | "session">("idle");
   const download = async () => {
     setState("loading");
     try {
-      await saveFile(await Printouts.personalData(), "Synergia-dane-osobowe.pdf");
+      await saveFile(await Printouts.personalData(), "Synergia-dane-osobowe.pdf", {open: true});
       setState("idle");
     } catch (error) {
       console.error(error);
