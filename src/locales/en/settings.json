@@ -113,7 +113,7 @@
     "description": "Anonymous app usage statistics.",
     "analytics": {
       "title": "Usage statistics",
-      "description": "Send anonymous information about which screens are opened (Firebase Analytics). No diary data, names or login.",
+      "description": "Send anonymous information about which screens are opened and error reports (Firebase Analytics and Crashlytics). No diary data, names or login.",
       "disable": {
         "title": "Turn off statistics?",
         "message": "Anonymous statistics show which features are used most and what is worth improving. They help the app keep developing - if you can, leave them on.",

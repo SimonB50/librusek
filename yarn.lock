@@ -212,6 +212,11 @@
   resolved "https://registry.yarnpkg.com/@capacitor-firebase/analytics/-/analytics-8.6.0.tgz#7eca6a7ff48b015f0f6397cf93e6478849297b54"
   integrity sha512-SiEgcC75secpgSVZncSoSB8mrx9mPVyDgO0PrFsknK9OYs8xZcoh7PIEfNENjvBrmfX0QDFA+bX7UDNSbhCPgg==
 
+"@capacitor-firebase/crashlytics@~8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@capacitor-firebase/crashlytics/-/crashlytics-8.6.0.tgz#0d0ea3c20a3fde7d64330196b9511356e946dfde"
+  integrity sha512-01Geqo9xNdIcdKle8F/vrkYrC7jZiQ2Zq8WKaqQK8z/wZQM0LHugw4dn6bpFatYSIOQbzK+UMhR/xt1sEIcztg==
+
 "@capacitor-mlkit/translation@^8.2.2":
   version "8.2.2"
   resolved "https://registry.yarnpkg.com/@capacitor-mlkit/translation/-/translation-8.2.2.tgz#ea55d6de73588e2edae071c273d4eaaaace105bf"

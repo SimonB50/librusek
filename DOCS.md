@@ -153,6 +153,20 @@ Nowy endpoint:
 - Bez identyfikatora reklamowego: Android – `google_analytics_adid_collection_enabled=false` i usunięte uprawnienia
   `AD_ID` / `ACCESS_ADSERVICES_*` w manifeście; iOS – pod `AnalyticsWithoutAdIdSupport`.
 
+## Crashlytics
+
+- `@capacitor-firebase/crashlytics` (wersja jak analytics). Android: plugin Gradle `com.google.firebase.crashlytics`
+  (stosowany razem z google-services); iOS: pod + faza „Upload Crashlytics dSYM” w `project.pbxproj`.
+- `lib/crashlytics.ts` – tylko build natywny (nie `vite dev` ani web). Zgłasza jako non-fatal: `window.onerror`,
+  `unhandledrejection`, błędy React (`createRoot` `onUncaughtError`/`onCaughtError` w `main.tsx`), błędy zapytań i mutacji
+  (`query/client.ts`, bez wygasłej sesji Synergii), nieoczekiwane błędy logowania (`AuthManager.authorize`, bez złego
+  hasła/captchy) i nieudaną aktywację sesji wiadomości (`Session.ensureMessages`).
+- Klucze: `source`, `platform`, `appVersion`, `route`, `online`, typ/`kind`/`status`/`code` błędu, URL przez `maskUrl`.
+  Każdy tekst przechodzi przez `scrub` (maskowanie tokenów, usuwanie adresów e-mail). Bez `setUserId`, body odpowiedzi,
+  ciasteczek, loginu i hasła. Deduplikacja po obiekcie i treści, max 20 raportów na uruchomienie.
+- Ta sama zgoda co analityka (preferencja `analytics`): `ScreenTracker` woła `setCrashReportingEnabled`; do czasu
+  odczytu zgody raporty czekają w kolejce.
+
 ## Aktualizacje
 
 ```

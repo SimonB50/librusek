@@ -113,7 +113,7 @@
     "description": "Anonimowe statystyki użycia aplikacji.",
     "analytics": {
       "title": "Statystyki użycia",
-      "description": "Wysyłaj anonimowe informacje o tym, które ekrany są otwierane (Firebase Analytics). Bez danych z dziennika, imion ani loginu.",
+      "description": "Wysyłaj anonimowe informacje o tym, które ekrany są otwierane, oraz raporty błędów (Firebase Analytics i Crashlytics). Bez danych z dziennika, imion ani loginu.",
       "disable": {
         "title": "Wyłączyć statystyki?",
         "message": "Anonimowe statystyki pokazują, z których funkcji korzystacie najczęściej i co warto poprawić. Dzięki nim aplikacja może się dalej rozwijać - jeśli to możliwe, zostaw je włączone.",

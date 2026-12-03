@@ -4,6 +4,7 @@ import {queryClient} from "./query/client.js";
 import {ROOT_KEY} from "./query/resource.js";
 import {TRANSLATION_KEY} from "../lib/translation/keys.js";
 import {Session} from "./session.js";
+import {reportError} from "../lib/crashlytics.js";
 import type {TokenInfo} from "./types/index.js";
 
 type AuthErrorCode = "invalidUser" | "invalidCredentials" | "invalidCaptcha" | "unknown";
@@ -39,7 +40,17 @@ export default abstract class AuthManager {
     return encode(Math.random().toString()) + String.fromCharCode(95) + encode(Date.now().toString());
   }
 
-  static authorize = async (login: string, password: string) => {
+  /**
+   * Logs in and activates the Synergia session. Unexpected failures (not wrong credentials/captcha)
+   * are reported to Crashlytics - never with the login or password.
+   */
+  static authorize = (login: string, password: string) =>
+    this.performAuthorize(login, password).catch((error: unknown) => {
+      if (!(error instanceof AuthError) || error.code === "unknown") reportError(error, "auth");
+      throw error;
+    });
+
+  private static performAuthorize = async (login: string, password: string) => {
     // Prepare client for auth
     const initRequest = ensureOk(await HttpClient.fetch(remotePaths.auth.init(), {
       headers: {"Referer": "https://portal.librus.pl/"},

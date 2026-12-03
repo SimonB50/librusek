@@ -35,8 +35,9 @@ The iOS build is not tested yet.
 ## Privacy
 
 Your login and password go only to Librus. Saved accounts are kept in the system's encrypted storage (Keystore / Keychain).
-Firebase Analytics receives only the names of opened screens, without an advertising ID – you can turn it off
-in Settings → Privacy.
+Firebase Analytics receives only the names of opened screens, without an advertising ID, and Firebase Crashlytics
+receives error reports (error message, app version, platform, URLs with tokens masked) – no login, password or diary data.
+Both can be turned off in Settings → Privacy.
 
 ## Development
 

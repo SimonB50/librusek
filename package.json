@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev:web": "vite --host 0.0.0.0",
-    "dev:cap": "yarn cap run android -l --host 192.168.55.109 --port 5173",
+    "dev:cap": "yarn cap run android -l --host 192.168.1.18 --port 5173",
     "dev:mobile": "run-p dev:web dev:cap",
     "build": "tsc -b && vite build",
     "lint": "biome lint .",
@@ -17,6 +17,7 @@
   },
   "dependencies": {
     "@capacitor-firebase/analytics": "^8.6.0",
+    "@capacitor-firebase/crashlytics": "~8.6.0",
     "@capacitor-mlkit/translation": "^8.2.2",
     "@capacitor/android": "^8.6.2",
     "@capacitor/cli": "^8.6.2",

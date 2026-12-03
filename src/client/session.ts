@@ -1,5 +1,6 @@
 import HttpClient, {type FollowResult} from "../lib/http.js";
 import remotePaths from "./paths.js";
+import {reportError} from "../lib/crashlytics.js";
 
 /**
  * Shares one in-flight promise between concurrent callers; the next call after it
@@ -54,7 +55,10 @@ const Session = {
     // Native HTTP may follow redirects on its own, so check the outcome instead of the chain
     const probe = await HttpClient.fetch(remotePaths.resources.messages.me, {credentials: "include"});
     if (!probe.ok) {
-      throw new Error(`Messages session was not activated (${probe.status}), redirect chain: ${result.hops.join(" -> ")}`);
+      const error = new Error(`Messages session was not activated (${probe.status}), redirect chain: ${result.hops.join(" -> ")}`);
+      // Reported here - `recover` swallows it, so it would never reach the query cache
+      reportError(error, "messagesSession", {status: probe.status, hops: result.hops.length, finalUrl: result.url});
+      throw error;
     }
     return result;
   }),

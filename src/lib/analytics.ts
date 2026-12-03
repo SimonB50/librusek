@@ -2,6 +2,7 @@ import {Capacitor} from "@capacitor/core";
 import {useEffect} from "react";
 import {useLocation} from "wouter";
 import {usePreference} from "./preferences.js";
+import {setCrashReportingEnabled} from "./crashlytics.js";
 
 /**
  * Firebase Analytics (project `librusek-3401c`, same as the old app) - **Android and iOS only**.
@@ -47,7 +48,7 @@ const logScreen = (path: string) => {
 };
 
 /**
- * Applies the opt-out setting and logs a `screen_view` on every route change while allowed -
+ * Applies the opt-out setting (also to Crashlytics) and logs a `screen_view` on every route change while allowed -
  * render once inside the root `<Router>`.
  */
 const ScreenTracker = () => {
@@ -56,7 +57,10 @@ const ScreenTracker = () => {
   const ready = !consent.isPending;
 
   useEffect(() => {
-    if (ready) void run("change collection", analytics => analytics.setEnabled({enabled: consent.enabled}));
+    if (!ready) return;
+    void run("change collection", analytics => analytics.setEnabled({enabled: consent.enabled}));
+    // Crash reports follow the same opt-out
+    setCrashReportingEnabled(consent.enabled);
   }, [ready, consent.enabled]);
 
   useEffect(() => {
