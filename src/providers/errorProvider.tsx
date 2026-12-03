@@ -1,7 +1,9 @@
-import {createContext, useContext, useEffect, useState, type ReactNode} from 'react';
+import {createContext, useContext, useEffect, useRef, useState, type ReactNode} from 'react';
 import {useTranslation} from "react-i18next";
 import {useLocation} from "wouter";
 import {isRequestError} from "../client/errors.js";
+import AuthManager from "../client/auth.js";
+import {isSessionExpired} from "../lib/session.js";
 
 interface ErrorContextType {
   openError: (error: Error) => void;
@@ -17,6 +19,7 @@ const ErrorProvider = ({children}: { children: ReactNode }) => {
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
   const [focusedError, setFocusedError] = useState<Error | null>(null);
   const [authError, setAuthError] = useState<boolean>(false);
+  const loggingOut = useRef(false);
   const [location, navigate] = useLocation();
   const {t} = useTranslation();
 
@@ -30,7 +33,19 @@ const ErrorProvider = ({children}: { children: ReactNode }) => {
     setAuthError(false);
     // Developer tools must stay usable without a session (debugging auth)
     if (location === "/auth" || location.endsWith("/developer")) return;
-    navigate("~/auth");
+    // Single flight - a second `/wyloguj` landing after the re-login would kill the new session
+    if (loggingOut.current) return;
+    loggingOut.current = true;
+    void (async () => {
+      // Some endpoints answer 401 even with a valid session - log out only when the session is really gone
+      if (!await isSessionExpired()) return;
+      // Drop the stale data and whatever is left of the session - the login page then logs the
+      // default account in again (once per app start) or shows the form
+      await AuthManager.logout().catch(() => undefined);
+      navigate("~/auth");
+    })().finally(() => {
+      loggingOut.current = false;
+    });
   }, [authError, location, navigate]);
 
   return (

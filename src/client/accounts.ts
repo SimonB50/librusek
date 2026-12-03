@@ -4,6 +4,7 @@ import {SecureStoragePlugin} from "capacitor-secure-storage-plugin";
 import {preferenceQuery, setPreference, usePreference} from "../lib/preferences.js";
 import AuthManager from "./auth.js";
 import {queryClient} from "./query/client.js";
+import {markFreshLogin} from "../lib/session.js";
 
 /**
  * Saved Synergia accounts.
@@ -165,7 +166,10 @@ const AutoLogin = {
  * After a successful login the app is reloaded into `/app/home` - every mounted component
  * (navbar, badges, an open page) starts clean for the new account instead of showing the old one.
  */
-const enterApp = () => window.location.assign("/app/home");
+const enterApp = () => {
+  markFreshLogin();
+  window.location.assign("/app/home");
+};
 
 export default Accounts;
 export {AutoLogin, enterApp, useAccounts};

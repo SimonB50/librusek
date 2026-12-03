@@ -156,7 +156,8 @@ const Layout = ({children}: { children: ReactNode }) => {
   const [location] = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const devMode = useDevMode();
-  useSessionKeepAlive();
+  const {authError} = useError();
+  useSessionKeepAlive(() => authError(true));
 
   const items: NavItem[] = devMode.enabled
     ? [...navigation, {href: "/developer", label: "developer", icon: <RiCodeSSlashLine/>}]
