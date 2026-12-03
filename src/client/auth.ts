@@ -55,7 +55,6 @@ export default abstract class AuthManager {
     const initRequest = ensureOk(await HttpClient.fetch(remotePaths.auth.init(), {
       headers: {"Referer": "https://portal.librus.pl/"},
     }));
-    // TODO: verify native (CapacitorHttp) redirect handling - it may follow redirects on its own
     const prepUrl = HttpClient.redirectOf(initRequest, remotePaths.auth.init());
     if (prepUrl) await HttpClient.fetch(prepUrl, {
       headers: {"Referer": "https://portal.librus.pl/"},

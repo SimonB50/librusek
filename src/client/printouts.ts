@@ -17,7 +17,7 @@ class PrintoutError extends Error {
  * so the content type is checked before anything is saved.
  */
 const fetchPdf = async (url: string) => {
-  const response = await HttpClient.fetch(url, {credentials: "include"});
+  const response = await HttpClient.fetch(url, {credentials: "include"}, {binary: true});
   if (HttpClient.redirectOf(response, url)) throw new PrintoutError("session", "Synergia session expired (redirected)");
   if (!response.ok) throw new PrintoutError("unavailable", `Printout request failed (${response.status})`);
   const type = response.headers.get("content-type") ?? "";
